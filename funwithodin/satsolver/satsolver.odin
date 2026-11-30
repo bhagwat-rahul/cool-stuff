@@ -89,11 +89,13 @@ read_dimacs_cnf_problem_file :: proc(filepath: string) -> (formula: Formula = {}
 }
 
 // write out solution in DIMACS output format (sat competition format)
-write_dimacs_cnf_solution_file :: proc(filepath: string, solution: Solution) -> (err: os.Error = nil) {
-	file_bytes: []byte
+write_dimacs_cnf_solution_file :: proc(filepath: string, solution: Solution) {
+	file_bytes: [dynamic]byte
 	// TODO(rahul): construct solution into bytes for streamout
-	err = os.write_entire_file_from_bytes(filepath, file_bytes)
-	return err
+	SOLUTION_HEADER :: "c Written by FunWithSAT" // c denotes comment
+	append(&file_bytes, SOLUTION_HEADER)
+	write_err := os.write_entire_file_from_bytes(filepath, file_bytes[:])
+	ensure(write_err == nil)
 }
 
 CNFLexer :: struct {
