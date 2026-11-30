@@ -14,9 +14,16 @@ import "core:strconv"
 Lit :: distinct i32 // i32 so we can account for negation (a diff way instead of using lower bit for neg'd or not)
 Clause :: []Lit // everything in this array is or'ed
 Formula :: []Clause // everything in this array is and'ed
+CNFData :: struct {
+	vars, clauses: u32,
+	formula:       Formula,
+}
 Solution :: []bool
 
-sat_solve :: proc(formula: Formula) -> (solution: Solution = nil) {
+sat_solve :: proc(cnf_data: CNFData) -> (solution: Solution = nil) {
+	for i in 0 ..< cnf_data.vars {
+		// solution[i] = false TODO(rahul): do something to cnf solve, let's start with cdcl
+	}
 	return solution
 }
 
@@ -24,8 +31,8 @@ main :: proc() {
 	ensure(len(os.args) >= 3, "Please provide a filepath to a cnf file and a filepath for where you want the solution to be written")
 	formula_filepath := os.args[1]
 	solution_filepath := os.args[2]
-	formula := read_dimacs_cnf_problem_file(formula_filepath)
-	solution := sat_solve(formula)
+	cnf_data := read_dimacs_cnf_problem_file(formula_filepath)
+	solution := sat_solve(cnf_data)
 	write_dimacs_cnf_solution_file(solution_filepath, solution)
 	if solution == nil { fmt.println("UNSAT") } else { fmt.println(solution) }
 }
@@ -35,7 +42,7 @@ main :: proc() {
 *///////////////////////////////////////////////////////////////////////////////////////
 
 // read a dimacs cnf formatted file and return clauses from it
-read_dimacs_cnf_problem_file :: proc(filepath: string) -> (formula: Formula = {}) {
+read_dimacs_cnf_problem_file :: proc(filepath: string) -> (cnf_data: CNFData = {}) {
 	l := CNFLexer {
 		filepath = filepath,
 		newlines = 1,
@@ -84,8 +91,13 @@ read_dimacs_cnf_problem_file :: proc(filepath: string) -> (formula: Formula = {}
 
 	ensure(u32(len(clauses)) == l.clauses, fmt.tprintf("expected %d clauses, got %d", l.clauses, len(clauses)))
 
-	formula = clauses[:]
-	return
+	cnf_data = {
+		vars    = l.vars,
+		clauses = l.clauses,
+		formula = clauses[:],
+	}
+
+	return cnf_data
 }
 
 // write out solution in DIMACS output format (sat competition format)
