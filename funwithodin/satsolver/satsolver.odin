@@ -21,10 +21,12 @@ sat_solve :: proc(formula: Formula) -> (solution: Solution = nil) {
 }
 
 main :: proc() {
-	ensure(len(os.args) >= 2, "Please provide a filepath to a cnf file")
-	cnf := read_dimacs_cnf_problem_file(os.args[1])
-	solution := sat_solve(cnf)
-	// write_dimacs_cnf_solution_file()
+	ensure(len(os.args) >= 3, "Please provide a filepath to a cnf file and a filepath for where you want the solution to be written")
+	formula_filepath := os.args[1]
+	solution_filepath := os.args[2]
+	formula := read_dimacs_cnf_problem_file(formula_filepath)
+	solution := sat_solve(formula)
+	write_dimacs_cnf_solution_file(solution_filepath, solution)
 	if solution == nil { fmt.println("UNSAT") } else { fmt.println(solution) }
 }
 
