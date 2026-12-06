@@ -1,0 +1,16 @@
+import std;
+
+struct Pixel {
+	[[location(0)]] uv: f32x2,
+}
+
+struct Color {
+	[[color(0)]] rgba: f32x4,
+}
+
+[[stage(.Fragment)]]
+fn main(px: Pixel) -> Color {
+	let corner = px.uv.x * px.uv.y;
+	let glow = std::smoothstep(0.0, 1.0, corner);
+	return { f32x4 { px.uv, glow, 1.0 } };
+}
